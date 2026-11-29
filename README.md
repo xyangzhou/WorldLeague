@@ -77,6 +77,7 @@ https://github.com/user-attachments/assets/e22fa981-7c53-4d74-8ece-945eb483fb38
 - [⚡ Evaluation](#evaluation)
 - [🔍 Trajectory Visualization](#trajectory-visualization)
 - [🤝 Contributing](#contributing)
+- [📝 TODO](#todo)
 - [☀️ Acknowledgement](#acknowledgement)
 - [📖 Citation](#citations)
 
@@ -112,8 +113,6 @@ WorldLeague gives Embodied AI, Physical AI, and Agentic AI a shared basis for co
 | 📊 WorldShift | D5 Memory (8), D6 Control (6) | 14 |
 
 The dataset includes task and scene configurations and 73 terminal questions. Select a task by its catalogue alias, such as `T04`. All 60 tasks support R1. The continuous-control evaluation covers 59 tasks. [🤗 Our Benchmark](https://huggingface.co/datasets/xyangzhou/WorldLeague)
-
-TODO: Add a public scene-generator entry point for selecting templates, instance counts and candidate budgets.
 
 ---
 
@@ -255,6 +254,14 @@ Add `--record-trajectory` to an `eval` or `continuous` run to save RGB observati
 We welcome contributions that bring new **interfaces, models, robots and harnesses** to WorldLeague. You can add an observation or action interface, connect a VLM, VLA or WAM, bring a new robot into the simulator, or build a harness that turns public observations into robot commands.
 
 See the [contribution guide](docs/contributing.md) for the existing plugin interfaces, runnable examples and robot integration steps. Open an issue to discuss an idea, or send a pull request with a short example showing how to run your contribution on a benchmark task.
+
+---
+
+<a id="todo"></a>
+
+## 📝 TODO
+
+- [ ] Add a public scene-generator entry point for selecting templates, instance counts and candidate budgets.
 
 ---
 

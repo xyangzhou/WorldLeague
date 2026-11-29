@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 def install_gpu_selection(gpu):
     """Set renderer Vulkan ordinal separately from visible CUDA ordinal zero."""
+    # Load FastAPI and its Pydantic imports before Kit adds its bundled copies.
+    import fastapi  # noqa: F401
     import isaacsim
 
     original = isaacsim.SimulationApp

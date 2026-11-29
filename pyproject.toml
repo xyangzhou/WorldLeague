@@ -11,7 +11,16 @@ dependencies = ["numpy>=1.24", "PyYAML>=6", "pydantic>=2", "jsonschema>=4"]
 
 [project.optional-dependencies]
 vlm = ["worldharness>=0.2.1"]
-simulation = ["opencv-python-headless", "Pillow", "scipy", "requests", "websockets>=13", "msgpack"]
+simulation = [
+    "numpy<2",  # OmniGibson 3.7.1 and Isaac Sim 4.5 require NumPy 1.x.
+    "fastapi>=0.143",
+    "opencv-python-headless",
+    "Pillow",
+    "scipy",
+    "requests",
+    "websockets>=13",
+    "msgpack",
+]
 [project.scripts]
 worldleague = "worldleague.cli:main"
 [tool.setuptools.packages.find]
