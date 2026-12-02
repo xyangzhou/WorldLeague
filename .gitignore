@@ -5,3 +5,7 @@ build/
 dist/
 outputs/
 /benchmark/
+/runs/
+/logs/
+/research_log.md
+*.log

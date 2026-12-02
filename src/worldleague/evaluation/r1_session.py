@@ -4,6 +4,7 @@ import json
 import subprocess
 import sys
 import time
+from contextlib import nullcontext
 
 from ..tasks.loader import instruction_protocol, load_task
 from ..tasks.temporal_policy import initial_survey_limit, survey_policy
@@ -28,6 +29,12 @@ def evaluate(args, config):
     port = config.get("environment", {}).get("port", 0)
     command = [sys.executable, "-u", "-m", "worldleague", "scene", args.task, "--seed", str(args.seed),
                "--port", str(port), "--gpu", str(args.gpu), "--output", str(scene)]
+    environment = config.get("environment", {})
+    mode = args.recording_mode or environment.get("recording_mode") or ("snapshots" if environment.get("record") else None)
+    if mode:
+        from worldharness.recording import remote_video
+
+        command.extend(["--recording-mode", mode])
     with (args.output / "simulator.log").open("w") as log:
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     ready = False
@@ -47,7 +54,8 @@ def evaluate(args, config):
             trajectory = TrajectoryRecorder(args.output)
             def recorder(observation):
                 trajectory.boundary("observation", observation.action_step, observation)
-        summary, answer = asyncio.run(run(url, public, config, args.output, on_observation=recorder))
+        with remote_video(url) if mode else nullcontext():
+            summary, answer = asyncio.run(run(url, public, config, args.output, on_observation=recorder))
         result = {"task": task.alias, "seed": task.seed, "instruction_protocol": instruction_protocol(), "decisions": summary["agent_decisions"],
                   "termination": summary["termination_reason"], "simulator_pid": process.pid, "url": url,
                   "interactive_score": None, "physical_success": None, "terminal_qa": None,

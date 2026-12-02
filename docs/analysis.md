@@ -40,3 +40,27 @@ The `combined` section pools decision counts and QA outcomes across the supplied
 `cost_reported_usd` sums provider charges, including explicit zeros. A historical tariff can be supplied with `--tariffs FILE`. Key each tariff by the exact system name used with `--system`. For example, `{"trial":{"rates":{"input":2,"output":10}}}` applies USD per million tokens. Optional rate keys include `cached_input`, `write_30m` and `write_12h`. Use `long_input_threshold` and `long_rates` for a separate tier. The report includes the selected tariff.
 
 `tariff_cost_usd` prices every measurable request at the selected tariff and requires complete request coverage. `cost_estimated_usd` sums tariff amounts only for calls lacking provider charges. `cost_usd` uses the provider charge first and requires coverage of every logged attempt. `cost_known_usd` preserves the available subtotal. Reported, estimated and unknown call counts accompany these values. A missing receipt log leaves the charge unknown. Continuous policies have no API charge measurement in this protocol.
+
+## R1 episode videos
+
+Install a WorldHarness checkout with R1 video support using its `simulation` extra.
+Both `worldleague eval` and `worldharness eval` accept `--record` (snapshots) or
+`--recording-mode` with `snapshots`, `constant_fps`, or `demo`. Recording is off by default.
+Snapshots encode timestamped native captures after the episode. Constant FPS samples
+the latest available frames on a wall-clock schedule. Both use the standard grouped
+camera layout. Demo records each RGB view as a separate MP4 at its original aspect
+ratio, sampling action execution at 5 Hz of simulation time and playing five frames per second.
+The output height is 1080 pixels. The width follows the source aspect ratio, rounded
+to the nearest even pixel for H.264. Robot sensors keep their native resolution.
+
+```bash
+worldleague eval T04 --config luna-medium --gpu 0 --output runs/t04-demo --recording-mode demo
+```
+
+Bundled VLM presets write videos under `runs/t04-demo/scene/recordings/`.
+In-process policies write under `OUTPUT/recordings/`. Each recording includes
+`metadata.json` and timing data. A nested policy YAML can set
+`environment.recording_mode`; the command-line mode takes precedence.
+Use `--record-trajectory` alongside video to also save evaluation boundary images.
+For a standalone `scene`, the mode enables manual recording through the viewer or
+the local `POST /api/start` and `POST /api/stop` endpoints with an empty JSON object.

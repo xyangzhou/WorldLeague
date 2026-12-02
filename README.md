@@ -269,6 +269,8 @@ worldleague analyze --system vlm=outputs/vlm --system pi05=outputs/pi05 > compar
 
 Add `--record-trajectory` to an `eval` or `continuous` run to save RGB observations. In the episode directory, `trajectory_frames.jsonl` maps each recorded observation to its camera images in `trajectory_frames/`. [Trajectory and reference material](docs/analysis.md)
 
+Add `--recording-mode demo` to an R1 evaluation to export a separate MP4 for each camera view. [R1 recording modes and output paths](docs/analysis.md#r1-episode-videos)
+
 ---
 
 <a id="contributing"></a>

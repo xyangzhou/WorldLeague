@@ -55,6 +55,11 @@ def main(argv=None):
     analysis.add_argument("--pair", nargs=2, metavar=("FIRST", "SECOND"), help="Compare matched tasks between two named conditions")
     for name in ("scene", "eval", "continuous"):
         p = cmd.add_parser(name)
+        if name in ("eval", "scene"):
+            p.add_argument("--record", dest="recording_mode", action="store_const", const="snapshots",
+                           help="Record an episode video using snapshots")
+            p.add_argument("--recording-mode", choices=("snapshots", "constant_fps", "demo"),
+                           help="Export MP4 videos; demo records 1080p views at their original aspect ratio at 5 Hz")
         if name in ("eval", "continuous"):
             p.add_argument("--record-trajectory", action="store_true", help="Save evaluator-side RGB and physical evidence at decision or action-chunk boundaries")
         if name == "continuous":
@@ -180,6 +185,8 @@ def main(argv=None):
         "--output-dir",
         str(args.output),
     ]
+    if args.recording_mode:
+        native.extend(["--recording-mode", args.recording_mode])
     if args.command == "scene":
         return run(native + ["--port", str(args.port)])
     from .worldharness import evaluate

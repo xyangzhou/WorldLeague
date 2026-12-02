@@ -25,6 +25,7 @@ def main(argv=None, *, initial_observation_capture=None, episode=None):
     parser.add_argument("--episode-manifest", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--port", type=int, default=8615)
+    parser.add_argument("--recording-mode", choices=("snapshots", "constant_fps", "demo"))
     args = parser.parse_args(argv)
     from worldleague.runtime.device import install_gpu_selection, isolate_texture_cache
 
@@ -64,6 +65,10 @@ def main(argv=None, *, initial_observation_capture=None, episode=None):
         session.reset()
         session.scene_load_s = time.monotonic() - reset_started
         controller, executor = create_controller(session)
+        video = None
+        if args.recording_mode:
+            from worldharness.recording import prepare_video
+            video = prepare_video(session, args.recording_mode)
         source = session.observation_source
         source.human_depth_visualizations = False
         instrument_native_session(session)
@@ -99,12 +104,25 @@ def main(argv=None, *, initial_observation_capture=None, episode=None):
                 }
 
             session.initial_stability_window = stability_window
+        if episode and video:
+            from worldharness.recording import local_video
+            with local_video(session, controller, video, out / "recordings") as recorder:
+                session.video_recorder = recorder
+                try:
+                    return episode(session, controller, executor)
+                finally:
+                    del session.video_recorder
         if episode:
             return episode(session, controller, executor)
         from worldharness.sim.esi_web import run_esi_control
 
         from worldharness.r1 import control_metadata
         metadata = control_metadata(controller, executor, task.task_text)
+        options = {}
+        if video:
+            from worldharness.recording import video_server_options
+            options = video_server_options(session, metadata, video, out / "recordings")
+
         def record_port(port):
             pending = out / "port.tmp"
             pending.write_text(str(port))
@@ -117,7 +135,7 @@ def main(argv=None, *, initial_observation_capture=None, episode=None):
             executor,
             host="127.0.0.1",
             port=args.port,
-            preview_fps=0, on_listening=record_port,
+            preview_fps=0, on_listening=record_port, **options,
         )
     finally:
         session.close()

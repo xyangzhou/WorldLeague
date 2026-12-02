@@ -3,6 +3,7 @@
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from pathlib import Path
 
 from worldleague.tasks.terminal_qa import grade, operation_progress, public_questions
@@ -43,6 +44,8 @@ def evaluate(session, controller, executor, policy, output, *, world="run", acti
     survey_open = limit is not None
     idle_steps = 0
     clock = InferenceClock(controller.dt)
+    video = getattr(session, "video_recorder", None)
+    model_wait = video.model_wait if video else nullcontext
     reason = "max_steps"
     decision_s = execution_s = 0.0
     feedback = None
@@ -72,7 +75,8 @@ def evaluate(session, controller, executor, policy, output, *, world="run", acti
                     return policy.act(obs, actions, tuple(notes)), None
                 except InvalidDecision as error:
                     return None, str(error)
-            (decision, feedback), ticks, _, inference_s = clock.request(worker, request, controller.step_base_debug)
+            with model_wait():
+                (decision, feedback), ticks, _, inference_s = clock.request(worker, request, controller.step_base_debug)
             idle_steps += ticks
             decision_s += inference_s
             stream.write(json.dumps(decision) + "\n")
@@ -196,7 +200,8 @@ def evaluate(session, controller, executor, policy, output, *, world="run", acti
         policy.set_request_recorder(request_recorder(output, "terminal_qa", obs.action_step))
     qa_start = time.monotonic()
     try:
-        answer = policy.answer(obs, public_questions(spec), tuple(notes))
+        with model_wait():
+            answer = policy.answer(obs, public_questions(spec), tuple(notes))
     except Exception as error:
         result.update(
             qa_error=f"{type(error).__name__}: {error}",
