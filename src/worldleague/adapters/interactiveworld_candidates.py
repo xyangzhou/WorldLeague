@@ -140,11 +140,11 @@ def initialize_scene(session, p):
     c=np.asarray(slots[0]['center']);c[axis]=(low if sign<0 else high)[axis]-sign*(.11 if p['prototype']=='M2' else .18)
     if axis==int(np.argmax(high[:2]-low[:2])) and p['prototype'] not in ('H5','M1'):c[1-axis]=center[1-axis]
     slots[0]['center']=c.tolist()
-    placements={};container_envelopes={};container_navigation=None;container_navigation_evidence=None
+    placements={};container_envelopes={};container_navigation=None
     if p['prototype']=='M3':
         from worldleague.candidates.container_navigation import build_background_navigation,connected_open_route
         og.sim.step()
-        container_navigation,container_navigation_evidence=build_background_navigation(session,p['id'])
+        container_navigation=build_background_navigation(session)
     for o in sorted(p['objects'],key=lambda o:not o.get('container',False)):
         obj=lookup(o['name']);slot=slots[o['slot']];c=np.asarray(slot['center']).copy()
         # Offsets are in tabletop tangential/depth coordinates at slot zero.
@@ -284,9 +284,8 @@ def initialize_scene(session, p):
         zone=lookup('zone_'+name);zone.scale=torch.tensor(np.r_[bounds[1,:2]-bounds[0,:2],.001],dtype=torch.float32)
         _set(zone,[*xy,measured['surface_z_m']+.001])
         surface_receipts[name]=measured
-    receipt={'selected_native_fixture':table.name,'requested_native_fixture':preferred.name,'scene_loaded':True,'physical_execution_verified':False,'objects':{},'layout_issues':[]}
+    receipt={'selected_native_fixture':table.name,'requested_native_fixture':preferred.name}
     if container_envelopes:receipt['container_opening_envelopes']=container_envelopes
-    if container_navigation_evidence:receipt['container_background_navigation']=container_navigation_evidence
     receipt['settled_region_surfaces']=surface_receipts
     # Attach quantity/acceptance visuals to the same rigid link so identity and
     # markings follow physical motion; these are authored evidence, not state.

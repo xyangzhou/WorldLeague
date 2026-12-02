@@ -14,7 +14,12 @@ export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$scratch/cache}"
 export CUDA_CACHE_PATH="${CUDA_CACHE_PATH:-$scratch/cuda}"
 export TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-$scratch/triton}"
 export TORCHINDUCTOR_CACHE_DIR="${TORCHINDUCTOR_CACHE_DIR:-$scratch/inductor}"
-mkdir -p "$OMNIGIBSON_APPDATA_PATH" "$XDG_CACHE_HOME" "$CUDA_CACHE_PATH"
+export __GL_SHADER_DISK_CACHE_PATH="${__GL_SHADER_DISK_CACHE_PATH:-$scratch/gl}"
+export NUMBA_CACHE_DIR="${NUMBA_CACHE_DIR:-$scratch/numba}"
+export WARP_CACHE_PATH="${WARP_CACHE_PATH:-$scratch/warp}"
+export TORCH_HOME="${TORCH_HOME:-$scratch/torch}"
+mkdir -p "$OMNIGIBSON_APPDATA_PATH" "$XDG_CACHE_HOME" "$CUDA_CACHE_PATH" \
+    "$__GL_SHADER_DISK_CACHE_PATH" "$NUMBA_CACHE_DIR" "$WARP_CACHE_PATH" "$TORCH_HOME"
 
 # The runtime mounts the versioned driver library. Triton's compiler uses -lcuda.
 if [[ -z ${TRITON_LIBCUDA_PATH:-} ]]; then

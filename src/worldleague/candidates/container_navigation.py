@@ -2,7 +2,7 @@
 
 Run from the native simulator owner thread after loading a scene::
 
-    nav, evidence = build_background_navigation(session, identity="candidate_id")
+    nav = build_background_navigation(session)
     route = connected_open_route(nav, stance_xy, face_yaw, open_mesh_aabbs)
 
 CPU syntax check: ``python -m py_compile src/worldleague/candidates/container_navigation.py``.
@@ -14,10 +14,10 @@ from copy import deepcopy
 
 import numpy as np
 
-from worldleague.candidates.inventory import export_inventory
+from worldleague.candidates.inventory import navigation_inventory
 from worldleague.candidates.reachability import (
-    AuditOptions, AuditUnavailable, _Robot, _SE2Navigation, _angle_delta, _box,
-    _convex_hull_2d, _navigation_evidence, polygon_aabb_intersections,
+    NavigationOptions, AuditUnavailable, BaseFootprint, _SE2Navigation, _angle_delta, _box,
+    _convex_hull_2d, polygon_aabb_intersections,
 )
 
 
@@ -32,48 +32,31 @@ def _candidate_row(row):
                for key in ("name", "parent_object"))
 
 
-def build_background_navigation(session, identity):
-    """Return ``(navigator, provenance)`` using native read-only measurements.
+def build_background_navigation(session):
+    """Build the navigator from the measured base, floor and obstacles.
 
     Candidate prefixed rows are omitted only from this background navigator.
     Their actual open-state mesh AABBs must be supplied to ``connected_open_route``.
     Missing measurements or a blocked/unconnected native start raise explicitly.
     """
-    inventory = export_inventory(session, identity=identity, target_names=[])
+    inventory = navigation_inventory(session)
     floor_z = float(inventory["floor_z"])
     if not np.isfinite(floor_z):
         raise AuditUnavailable("A finite measured supporting floor height is required.")
-    objects, candidate_rows, supporting_floor_rows = [], [], []
+    objects = []
     for row in inventory["objects"]:
         box = _box(row["aabb"])
-        if _candidate_row(row):
-            candidate_rows.append(row["name"])
-        elif (str(row.get("role", "")).lower() in {"floor", "ground"}
-              and box[1, 2] <= floor_z + .03):
-            # Match audit_scene's supporting-plane filter exactly.
-            supporting_floor_rows.append(row["name"])
-        else:
+        supporting_floor = row["role"] == "floor" and box[1, 2] <= floor_z + .03
+        if not (_candidate_row(row) or supporting_floor):
             objects.append(row)
-    options = AuditOptions(navigation_mode="se2_rectangle")
-    robot = _Robot(inventory["robot"], options)
+    options = NavigationOptions()
+    robot = BaseFootprint(inventory["robot"])
     nav = _SE2Navigation(robot, objects, [], options)
     if nav.failure:
         raise AuditUnavailable(f"Native background navigation unavailable: {nav.failure}")
     base_z_range = robot.base_box[:, 2].copy()
     nav.container_base_z_range_m = base_z_range
-    provenance = {
-        "schema": "wia_container_background_navigation_v1", "identity": str(identity),
-        "native_robot": deepcopy(inventory["robot"]), "floor_z": floor_z,
-        "floor_measurement": deepcopy(inventory.get("floor_measurement")),
-        "base_z_range_m": base_z_range.tolist(), "obstacle_row_count": len(objects),
-        "base_height_obstacle_count": len(nav.obstacles), "lattice_obstacle_count": len(nav.boxes),
-        "removed_candidate_collision_rows": candidate_rows,
-        "removed_supporting_floor_plane_rows": supporting_floor_rows,
-        "navigation": _navigation_evidence(nav, options),
-        "base_geometry_validated": nav.footprint_evidence.get("base_geometry_validated") is True,
-        "scope": _SCOPE, "robot_commands_executed": False, "model_calls_executed": False,
-    }
-    return nav, provenance
+    return nav
 
 
 def _extra_base_height_boxes(extra_world_aabbs, base_z_range):

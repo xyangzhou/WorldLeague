@@ -123,8 +123,7 @@ class CandidatePrelude:
             self.session.invalidate_camera_cache()
             final = source.capture(action_boundary=True).observation
             self._append(final, frames)
-            payload = {"schema": SCHEMA, "frames": frames, "authored_intervention": True,
-                       "robot_actions": 0, "model_calls": 0}
+            payload = {"schema": SCHEMA, "frames": frames}
             self.session.candidate_public_history = payload
             self.final_observation, self.final_boundary = final, _boundary(final)
             self.run_status = "ready"

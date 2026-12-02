@@ -78,7 +78,7 @@ class CandidateEvaluator:
         if self.frames and frame['time_s'] < self.frames[-1]['time_s']:
             raise ValueError('Candidate native clock regressed within the episode.')
         result=(high if p['prototype'].startswith('H') else medium)(p['prototype'],p['contract'],frame,history)
-        result.update(snapshot_id=getattr(observation,'snapshot_id',None),action_step=getattr(observation,'action_step',None),physical_execution_verified=False)
+        result.update(snapshot_id=getattr(observation,'snapshot_id',None),action_step=getattr(observation,'action_step',None))
         (self.output/'state.json').write_text(json.dumps(result,indent=2)+'\n');self.sample_step();return result
 
     def declare_done(self,observation):

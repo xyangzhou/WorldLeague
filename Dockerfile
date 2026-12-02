@@ -54,10 +54,13 @@ COPY --from=worldharness src/ /tmp/worldharness/src/
 COPY pyproject.toml LICENSE /tmp/worldleague/
 COPY configs/ /tmp/worldleague/configs/
 COPY src/ /tmp/worldleague/src/
+# Kit services and MCP import the same ASGI stack in the scene process.
 RUN --mount=type=cache,target=/root/.cache/pip \
-    /isaac-sim/kit/python/bin/python3 -m pip install \
+    rm -rf /isaac-sim/extscache/omni.kit.pip_archive-*/pip_prebundle/{fastapi,fastapi-*.dist-info,starlette,starlette-*.dist-info} \
+    && /isaac-sim/kit/python/bin/python3 -m pip install \
       --constraint /tmp/worldleague-constraints.txt \
-      /tmp/worldharness /tmp/worldleague msgpack websockets coverage==7.10.7 typing-extensions==4.16.0 \
+      /tmp/worldharness /tmp/worldleague msgpack websockets typing-extensions==4.16.0 \
+      fastapi==0.162.5 starlette==1.7.0 \
     && rm -rf /tmp/worldharness /tmp/worldleague
 
 # TorchInductor compiles native CPU kernels while OmniGibson loads a scene.
