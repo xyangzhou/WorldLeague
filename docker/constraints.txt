@@ -1,0 +1,18 @@
+# Versions used by the native Isaac Sim 4.5 evaluation environment.
+cffi==1.17.1
+cryptography==46.0.0
+gymnasium==1.4.0
+imageio==2.38.0
+imageio-ffmpeg==0.6.0
+mcp==2.3.0
+msgpack==1.2.3
+numba==0.68.0
+numpy==1.26.4
+opencv-python==4.11.0.86
+pillow==11.0.0
+pydantic==2.14.1
+scipy==1.15.3
+torch==2.6.0+cu124
+torchvision==0.21.0+cu124
+triton==3.2.0
+websockets==16.1.1

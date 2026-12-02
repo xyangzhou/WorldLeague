@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!pyproject.toml
+!LICENSE
+!configs/
+!configs/**
+!src/
+!src/**
+!docker/
+!docker/constraints.txt
+!docker/entrypoint.sh
+**/__pycache__
+**/*.egg-info
+**/*.py[cod]
