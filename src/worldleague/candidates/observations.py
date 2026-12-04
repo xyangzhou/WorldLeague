@@ -138,8 +138,12 @@ class CandidateObservationEvidence:
                     result["evidence"][name] = evidence
                     if evidence["visible"]:
                         visible.add(name)
+                marked = []
                 if self.parameters["prototype"] == "H1":
-                    selected = self.contract["selected"]
+                    marked = [self.contract["selected"]]
+                elif self.parameters["prototype"] == "D2_DRAWER_MATCH":
+                    marked = [*self.contract["candidates"], self.contract["bin_marker"]]
+                for selected in marked:
                     if selected in masks:
                         marker = _marker_evidence(rgb, masks[selected])
                         result["evidence"][selected]["authored_marker_color_test"] = marker
@@ -154,6 +158,9 @@ class CandidateObservationEvidence:
         prototype = self.parameters["prototype"]
         if prototype == "H1" and marker_visible:
             tags.append(f"inspection:{self.contract['selected']}")
+        elif prototype == "D2_DRAWER_MATCH":
+            from worldleague.candidates.drawer_match import observed_tags
+            tags.extend(observed_tags(frame, receipt["per_view"], self.contract))
         elif prototype == "H5":
             primary = self.contract.get("primary", "primary")
             resident = self.contract["resident"]

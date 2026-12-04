@@ -7,7 +7,7 @@ name = "worldleague"
 version = "0.4.2"
 description = "WorldLeague physical agency benchmark and WorldHarness evaluation"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.24", "PyYAML>=6", "pydantic>=2", "jsonschema>=4"]
+dependencies = ["numpy>=1.24", "PyYAML>=6", "pydantic>=2", "jsonschema>=4", "scipy"]
 
 [project.optional-dependencies]
 vlm = ["worldharness>=0.2.1"]
@@ -16,7 +16,6 @@ simulation = [
     "fastapi>=0.143",
     "opencv-python-headless",
     "Pillow",
-    "scipy",
     "requests",
     "websockets>=13",
     "msgpack",
@@ -30,6 +29,7 @@ exclude = ["worldleague.third_party*"]
 
 [tool.setuptools.package-data]
 worldleague = ["third_party/esi/**/*.py", "third_party/esi/NOTICE"]
+generator = ["templates/*.yaml"]
 
 [tool.setuptools.data-files]
 "share/worldleague/configs/vlm" = ["configs/vlm/*.yaml"]

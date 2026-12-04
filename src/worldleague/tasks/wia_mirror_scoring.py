@@ -9,6 +9,7 @@ from copy import deepcopy
 
 import numpy as np
 
+from common.scene_assets import DESTINATION_REVISION
 from worldleague.tasks.wia_dimensional_scoring import _bool, _mapping, _number, _vector
 
 
@@ -31,7 +32,6 @@ _THRESHOLDS = (
     'fixture_angle_tolerance_rad', 'dimension_relative_tolerance',
     'minimum_assignment_gap_m', 'unselected_position_tolerance_m', 'minimum_required_motion_m',
 )
-DESTINATION_REVISION = 'wia_mirror_v4'
 
 
 def destination_contracts(parameters):

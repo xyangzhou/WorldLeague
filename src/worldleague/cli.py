@@ -1,6 +1,7 @@
 """WorldLeague command line. Run: python -m worldleague --help."""
 
 import argparse
+from importlib.util import find_spec
 from .plugins import HarnessDriver, load_plugin
 import json
 import os
@@ -44,7 +45,10 @@ def main(argv=None):
         help="Benchmark checkout or downloaded dataset directory",
     )
     cmd = parser.add_subparsers(dest="command", required=True)
-    cmd.add_parser("tasks", help="List all 60 tasks with track and primary dimension")
+    cmd.add_parser("tasks", help="List catalogue tasks with track and primary dimension")
+    if find_spec("generator") is not None:
+        from generator.cli import add_commands
+        add_commands(cmd)
     scores = cmd.add_parser("profile", help="Summarize one system over tasks and seeds")
     scores.add_argument("directory", type=Path)
     analysis = cmd.add_parser("analyze", help="Compare results for one or more systems")
@@ -87,14 +91,16 @@ def main(argv=None):
         if name == "scene":
             p.add_argument("--port", type=int, default=8615)
         p.add_argument("task")
-        p.add_argument("--seed", type=int, default=0)
+        p.add_argument("--seed", type=int, help="Episode seed (default: saved seed for generated tasks, 0 for benchmark tasks)")
         p.add_argument("--gpu", type=int, required=True)
         p.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.benchmark:
         os.environ["WORLDLEAGUE_BENCHMARK"] = str(args.benchmark.resolve())
+    if args.command in ("generate", "template-prepare", "template-fixture"):
+        from generator.cli import run_generator
+        return run_generator(parser, args)
     from .tasks.loader import catalogue
-
     if args.command == "analyze":
         from .evaluation.analysis import analyze, paired_tasks
         systems = {}
@@ -135,6 +141,14 @@ def main(argv=None):
             )
         )
         return 0
+    if args.seed is None:
+        from .tasks.loader import load_task
+
+        args.seed = 0
+        if args.command in ("scene", "eval"):
+            task = load_task(args.task)
+            if task.generated:
+                args.seed = task.seed
     launch_time = time.monotonic()
     session_config = None
     if args.command == "eval":
@@ -142,7 +156,6 @@ def main(argv=None):
         if args.harness == "worldharness:play" and os.environ.get("WORLDHARNESS_CONFIG"):
             session_config = Path(os.environ["WORLDHARNESS_CONFIG"])
     if args.command in ("scene", "eval"):
-        from importlib.util import find_spec
         if find_spec("worldharness") is None:
             parser.error("VLM evaluation requires WorldHarness. Install the WorldHarness checkout in this environment.")
     if session_config:

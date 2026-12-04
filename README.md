@@ -21,6 +21,9 @@
   <a href="https://huggingface.co/datasets/xyangzhou/WorldLeague">
     <img src="https://img.shields.io/badge/HuggingFace-Dataset-FFB000.svg" alt="Hugging Face dataset">
   </a>
+  <a href="https://huggingface.co/datasets/xyangzhou/WorldLeague-Train">
+    <img src="https://img.shields.io/badge/HuggingFace-train-FFB000.svg" alt="Hugging Face train">
+  </a>
 </p>
 
 <p><strong>WorldLeague evaluates what an embodied agent can accomplish in 60 interactive household tasks.</strong></p>
@@ -44,6 +47,8 @@ https://github.com/user-attachments/assets/e22fa981-7c53-4d74-8ece-945eb483fb38
 <a id="updates"></a>
 
 ## ⭐ Updates
+
+- **[Dec 04, 2026]**: Added the [Task Generator](#generator) and [Docker support](#generator) for generator. The WorldLeague-Train dataset is now available on [Hugging Face](https://huggingface.co/datasets/xyangzhou/WorldLeague-Train).
 
 - **[Dec 02, 2026]**: Added [Docker support](#docker) for WorldLeague evaluation.
 
@@ -76,6 +81,7 @@ https://github.com/user-attachments/assets/e22fa981-7c53-4d74-8ece-945eb483fb38
 - [💻 Benchmark](#benchmark)
 - [🤖 WorldHarness](#worldharness)
 - [🚀 Quick Start](#quick-start)
+- [🛠️ Training Task Generator](#generator)
 - [🔧 Installation](#installation)
 - [🐳 Docker](#docker)
 - [🔥 Policy Integration](#policy-integration)
@@ -149,6 +155,81 @@ If you already have the dataset, set `WORLDLEAGUE_BENCHMARK` to its root and run
 
 ---
 
+<a id="generator"></a>
+<a id="generate-training-scenes"></a>
+
+## 🛠️ Training Task Generator
+
+`worldleague generate` samples training tasks on CPU from 24 templates across the six WorldLeague dimensions. For example, `d1-ordered-room-pickup` varies the rooms, pickup locations and objects while keeping the goal of collecting items in order.
+
+[Run locally](#generate-and-load-a-task-pool) · [Generate with Docker](#generate-with-docker)
+
+### Generate and load a task pool
+
+Install the WorldLeague CLI as shown in Quick Start. Set `WORLDLEAGUE_GENERATOR_DATA` to the directory containing the prepared template files in `released/` and the scene, pickup and geometry inventories in `inventory/`. Choose a template ID from the table below and a separate output directory for the generated tasks.
+
+```bash
+export WORLDLEAGUE_GENERATOR_DATA=/path/to/generator-data
+worldleague generate --template d1-ordered-room-pickup --seed 23 --count 100 \
+  --candidate-budget 500 --output outputs/pickup
+worldleague --benchmark outputs/pickup tasks
+```
+
+This example requests 100 accepted tasks using seed 23. The optional `--candidate-budget 500` stops sampling after 500 attempts, so the pool may contain fewer than 100 tasks. The generator prints the accepted count. Reuse the seed and inputs to reproduce a batch, or change the seed to sample another batch into the same pool.
+
+Each accepted task has a catalogue alias, such as `d1-ordered-room-pickup-s23-i0`. The catalogue records its layout and branch and points to its task and scene files. The pool also includes ESI source records and sampled parameters. Example trajectories in `records/` are unverified.
+
+### Generate with Docker
+
+Build the CPU generator image from the WorldLeague checkout. Point `WORLDLEAGUE_GENERATOR_DATA` at the directory containing `released/` and `inventory/`. Docker copies both into the image, so the only runtime mount is the output directory.
+
+```bash
+export WORLDLEAGUE_GENERATOR_DATA=/path/to/generator-data
+docker buildx build --load -f docker/generator.Dockerfile \
+  --build-context generator-data="$WORLDLEAGUE_GENERATOR_DATA" \
+  -t worldleague-generator:local .
+
+mkdir -p outputs
+docker run --rm --user "$(id -u):$(id -g)" \
+  --mount "type=bind,src=$PWD/outputs,dst=/outputs" \
+  worldleague-generator:local generate --template d1-ordered-room-pickup \
+  --seed 23 --count 100 --output /outputs/pickup
+```
+
+The pool is written to `outputs/pickup` on the host. Use the same image to list its tasks.
+
+```bash
+docker run --rm --mount "type=bind,src=$PWD/outputs,dst=/outputs,readonly" \
+  --user "$(id -u):$(id -g)" worldleague-generator:local --benchmark /outputs/pickup tasks
+```
+
+### Available templates
+
+The six YAML files in `src/generator/templates/` declare these template IDs.
+
+| Dimension | Template IDs |
+| --- | --- |
+| Navigation | `d1-ordered-room-pickup` |
+| Grounding | `d2-collect-by-category`, `d2-locate-by-landmarks`, `d2-uncover-hidden-objects`, `d2-interpret-mirror-cues`, `d2-inspect-then-deliver` |
+| Geometry | `d3-tilt-into-cubby`, `d3-insert-edge-on`, `d3-sort-by-dimension`, `d3-match-smallest-fitting-container`, `d3-arrange-objects-on-tray`, `d3-verify-container-contents` |
+| Physics | `d4-stack-in-order`, `d4-build-stable-stack`, `d4-compare-ramp-trials` |
+| Temporal memory | `d5-collect-from-memory`, `d5-detect-unobserved-changes`, `d5-recall-tool-use` |
+| Constraint management | `d6-schedule-exclusive-stations`, `d6-select-fallback-destination`, `d6-move-fewest-obstacles`, `d6-refill-missing-stock`, `d6-restore-after-delivery`, `d6-fulfill-sealed-orders` |
+
+### Prepare a custom template
+
+To prepare a custom template from a named fixture, use the benchmark and simulator environment described under Installation. The fixture command measures the selected mechanism on the requested GPU. Preparation uses supported measurements from the fixture directory. Supply `--inventory DIRECTORY` to both commands to use your own inventories.
+
+```bash
+worldleague template-fixture --scene-template d1-ordered-room-pickup --scene-name Beechwood_0_garden \
+  --branch ordered_pickup --gpu 0 --output outputs/fixtures
+worldleague template-prepare --template d1-ordered-room-pickup --fixtures outputs/fixtures \
+  --output outputs/custom-pickup.json
+worldleague generate --template outputs/custom-pickup.json --seed 23 --count 10 --output outputs/custom-pool
+```
+
+---
+
 <a id="installation"></a>
 
 ## 🔧 Installation
@@ -182,6 +263,8 @@ If you already have the dataset, set `WORLDLEAGUE_BENCHMARK` to its root and run
 <a id="docker"></a>
 
 ## 🐳 Docker
+
+For CPU training data generation, see [Generate with Docker](#generate-with-docker).
 
 Build the evaluation image locally on x86-64 Linux with Docker Engine and Buildx. Allow about 80 GB of free Docker storage for the first build. Docker pulls the pinned Isaac Sim 4.5.0 base image from NVIDIA NGC and installs OmniGibson 3.7.1, WorldLeague, and WorldHarness.
 

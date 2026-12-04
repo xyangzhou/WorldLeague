@@ -1,0 +1,32 @@
+- id: d4-stack-in-order
+  previous_id: T01
+  dimension: D4
+  recipe: stack
+  sources: [T01, T02]
+  release_support_edges: false
+  translation_xy_m: [[-0.04, -0.04], [0.04, 0.04]]
+  support_edge_margin_m: 0.003
+  predicates: [starting_support_footprint]
+
+- id: d4-build-stable-stack
+  previous_id: T21
+  dimension: D4
+  recipe: stack
+  sources: [T21, T18]
+  release_support_edges: false
+  translation_xy_m: [[-0.04, -0.04], [0.04, 0.04]]
+  support_edge_margin_m: 0.003
+  predicates: [starting_support_footprint]
+
+- id: d4-compare-ramp-trials
+  previous_id: T42
+  dimension: D4
+  recipe: ramp_comparison
+  sources: [T42, T43, T44]
+  # Reset uses the paired slots on the trial and spare mats.
+  release_support_edges: false
+  release_shift_m: [-0.014, 0.014]
+  material_multiplier: [0.98, 1.02]
+  zero_friction_magnitude: [0.0, 0.006]
+  mat_edge_margin_m: 0.004
+  predicates: [release_on_ramp, trial_support_footprint]

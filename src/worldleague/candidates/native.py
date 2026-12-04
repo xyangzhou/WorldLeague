@@ -38,10 +38,11 @@ class CandidateEvaluator:
         frame={'time_s':float(session.pipeline.og.sim.current_time),'objects':objects,'regions':deepcopy(state['regions']),
             'events':deepcopy(state['events']),'observed':deepcopy(state['observed'])}
         if p['prototype']=='M3':
+            units = tuple(p['contract']['content_by_unit'])
             for name in ('item_01','item_02','item_03'):
                 obj=scene.object_registry('name',name)
-                frame['objects'][name]['inside']=[unit for unit in ('unit_a','unit_b') if obj.states[Inside].get_value(scene.object_registry('name',unit))]
-            frame['equipment']={name:{'closed':not bool(scene.object_registry('name',name).states[Open].get_value())} for name in ('unit_a','unit_b')}
+                frame['objects'][name]['inside']=[unit for unit in units if obj.states[Inside].get_value(scene.object_registry('name',unit))]
+            frame['equipment']={name:{'closed':not bool(scene.object_registry('name',name).states[Open].get_value())} for name in units}
         if p['prototype']=='H4':
             target=p['contract']['target']
             zone=np.asarray(state['regions']['target']['aabb'])
@@ -49,6 +50,12 @@ class CandidateEvaluator:
             distances=[float(np.linalg.norm(np.maximum(np.maximum(zone[0]-point,point-zone[1]),0))) for point in hands]
             frame['process_evidence']={'hands_withdrawn':bool(min(distances)>.08 and objects[target]['held'] is False),
                 'method':'Native final end-effector separation and released target; Safety is evaluated independently.'}
+        if p['prototype'] == 'D2_DRAWER_MATCH':
+            from worldleague.candidates.drawer_match import add_measurement
+            add_measurement(session, p, frame)
+        if p['contract'].get('stock_visibility'):
+            from worldleague.candidates.tool_stock import measure_stock
+            measure_stock(session, p, frame)
         return frame
 
     def begin_episode(self,observation):
@@ -77,7 +84,10 @@ class CandidateEvaluator:
         p=self.config['parameters'];frame=self.measure();history=[f for f in self.frames if f['time_s']<frame['time_s']]
         if self.frames and frame['time_s'] < self.frames[-1]['time_s']:
             raise ValueError('Candidate native clock regressed within the episode.')
-        result=(high if p['prototype'].startswith('H') else medium)(p['prototype'],p['contract'],frame,history)
+        reducer = high if p['prototype'].startswith('H') else medium
+        if p['prototype'] == 'D2_DRAWER_MATCH':
+            from worldleague.candidates.drawer_match import evaluate as reducer
+        result = reducer(p['prototype'], p['contract'], frame, history)
         result.update(snapshot_id=getattr(observation,'snapshot_id',None),action_step=getattr(observation,'action_step',None))
         (self.output/'state.json').write_text(json.dumps(result,indent=2)+'\n');self.sample_step();return result
 

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import yaml
 
+from common.io import read_catalogue
 from worldleague.resources import DATASET_ROOT
 from .schema import CategoryTaskDefinition
 
@@ -23,6 +24,7 @@ class LoadedTask:
 
     release_v1: bool = True
     alias: str = ""
+    generated: bool = False
 
     @property
     def task_text(self):
@@ -51,7 +53,7 @@ class LoadedTask:
 
 
 def catalogue(root=DATASET_ROOT):
-    return json.loads((Path(root) / "catalogue.json").read_text())["tasks"]
+    return read_catalogue(root)
 
 
 def instruction_protocol():
@@ -69,15 +71,17 @@ def load_task(
     data_root=None,
     task_override=None,
     release_support_edges=True,
+    benchmark=None,
 ):
-    rows = catalogue()
+    root = Path(benchmark) if benchmark is not None else DATASET_ROOT
+    rows = catalogue(root)
     path = Path(selection)
     if path.is_file():
         row = next(
             (
                 row
                 for row in rows
-                if (DATASET_ROOT / row["task_file"]).resolve() == path.resolve()
+                if (root / row["task_file"]).resolve() == path.resolve()
             ),
             None,
         )
@@ -89,14 +93,14 @@ def load_task(
         row = next(iter(matches), None)
     if row is None:
         raise ValueError(f"Unknown benchmark task {selection!s}")
-    path = DATASET_ROOT / row["task_file"]
+    path = root / row["task_file"]
     value = yaml.safe_load(path.read_text())
-    value.update(yaml.safe_load((DATASET_ROOT / value.pop("scene_file")).read_text()))
+    value.update(yaml.safe_load((root / value.pop("scene_file")).read_text()))
     if task_override:
-        value.update(yaml.safe_load((DATASET_ROOT / task_override).read_text()))
+        value.update(yaml.safe_load((root / task_override).read_text()))
     definition = CategoryTaskDefinition.model_validate(value)
     identity = definition.source.json_path
-    source_root = Path(data_root) if data_root else DATASET_ROOT / "sources/json_clean"
+    source_root = Path(data_root) if data_root else root / "sources/json_clean"
     source = source_root / identity
     raw = json.loads(source.read_text())
     return LoadedTask(
@@ -108,6 +112,7 @@ def load_task(
         raw["scene"],
         raw["room"],
         run_mode,
-        release_support_edges,
+        release_support_edges and row.get("release_support_edges", True),
         row["alias"],
+        bool(row.get("template_id")),
     )

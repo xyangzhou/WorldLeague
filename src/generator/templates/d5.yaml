@@ -1,0 +1,26 @@
+- id: d5-detect-unobserved-changes
+  previous_id: d5-unobserved-change
+  dimension: D5
+  recipe: unobserved_change
+  release_support_edges: false
+  sources: [T40, T41, T45, T46, T47, T48]
+  spare_rim_margin_m: 0.01
+  predicates: []
+
+- id: d5-collect-from-memory
+  previous_id: d5-history-collection
+  dimension: D5
+  recipe: history_collection
+  sources: [T38]
+  inventory_sizes: [6, 7, 8, 9]
+  request_total_range: [1, 3]
+  predicates: []
+
+- id: d5-recall-tool-use
+  previous_id: d5-usage-cue
+  dimension: D5
+  recipe: usage_cue
+  release_support_edges: false
+  sources: [iw_m1_01]
+  paired_tool_category: sponge
+  predicates: []

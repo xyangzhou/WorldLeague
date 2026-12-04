@@ -1,0 +1,88 @@
+- id: d6-fulfill-sealed-orders
+  previous_id: d6-sealed-orders
+  dimension: D6
+  recipe: sealed_orders
+  release_support_edges: false
+  sources: [iw_m2_01]
+  quantity_units: [1, 6]
+  order_group_sizes: [[1, 1], [1, 2], [2, 1]]
+  fit_tolerance_m: 0.002
+  predicates: []
+
+- id: d6-restore-after-delivery
+  dimension: D6
+  recipe: restore_after_delivery
+  release_support_edges: false
+  sources: [iw_h2_02]
+  disturbances: [true, false]
+  payload_offset_m: [-0.025, 0.025]
+  payload_assets:
+    apple: [0.075, 0.075, 0.075]
+    lemon: [0.070, 0.064, 0.065]
+    pear: [0.068, 0.068, 0.090]
+  obstruction_footprints: [[0.09, 0.065, 0.06], [0.085, 0.08, 0.07], [0.07, 0.10, 0.05]]
+  fit_tolerance_m: 0.002
+  predicates: []
+
+- id: d6-refill-missing-stock
+  previous_id: d6-refill-deficit
+  dimension: D6
+  recipe: refill_deficit
+  release_support_edges: false
+  sources: [iw_h3_03]
+  prelude_item: item_02
+  target_counts: [1, 2]
+  stock_categories: [mug, bowl]
+  stock_configurations:
+    - {initial: 2, supply: 2, minimum: 1}
+    - {initial: 3, supply: 3, minimum: 2}
+    - {initial: 1, supply: 2, minimum: 1}
+    - {initial: 2, supply: 3, minimum: 2}
+    - {initial: 3, supply: 2, minimum: 3}
+    - {initial: 2, supply: 2, minimum: 3}
+    - {initial: 3, supply: 3, minimum: 4}
+  predicates: []
+
+- id: d6-move-fewest-obstacles
+  previous_id: d6-minimal-relocation
+  dimension: D6
+  recipe: minimal_relocation
+  release_support_edges: false
+  sources: [iw_h4_02]
+  blocker_offsets_m:
+    - [[-0.20, 0.0], [0.0, 0.0], [0.28, 0.0]]
+    - [[-0.055, 0.0], [0.055, 0.0], [0.28, 0.0]]
+  v2_blocker_offsets_m:
+    - [[-0.145, -0.137], [0.0, 0.0], [0.21, 0.0]]
+    - [[-0.065, 0.0], [0.065, 0.0], [0.21, 0.0]]
+    - [[-0.145, -0.137], [0.04, -0.137], [0.21, 0.0]]
+  blocker_assets:
+    bottle_of_ginger_beer: [0.050, 0.050, 0.130]
+    bottle_of_water: [0.068, 0.060, 0.112]
+  predicates: []
+
+- id: d6-select-fallback-destination
+  previous_id: d6-fallback-destination
+  dimension: D6
+  recipe: fallback_destination
+  release_support_edges: false
+  sources: [iw_h5_02]
+  primary_availability: [true, false]
+  payload_offset_m: [-0.025, 0.025]
+  payload_assets:
+    can_of_cat_food: [0.065, 0.065, 0.060]
+    can_of_soda: [0.062, 0.062, 0.108]
+    orange_juice_carton: [0.060, 0.060, 0.110]
+  predicates: [primary_occupancy]
+
+- id: d6-schedule-exclusive-stations
+  previous_id: d6-exclusive-stations
+  dimension: D6
+  recipe: exclusive_stations
+  release_support_edges: false
+  sources: [iw_m4_02]
+  duration_choices_s:
+    potato: [8, 12, 16, 20]
+    pear: [4, 8, 12, 16]
+    apple: [12, 16, 20, 24, 28]
+  predicates: []

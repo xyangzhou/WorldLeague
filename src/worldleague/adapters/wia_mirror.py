@@ -13,6 +13,8 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+from common.scene_assets import MATERIAL, PANEL_NAME
+
 import worldleague.adapters.active_layout as active_layout
 import worldleague.adapters.wia_dimensional as native
 from worldleague.authoring.io import write_json
@@ -25,9 +27,6 @@ HOUSEHOLD_REVISION = 'wia_mirror_v3'
 HOUSEHOLD_REVISIONS = (HOUSEHOLD_REVISION, DESTINATION_REVISION)
 REVISIONS = (REVISION, 'wia_mirror_v2', *HOUSEHOLD_REVISIONS)
 OPERATIONS = ('mirror_select_deliver', 'classify_appearance_deliver', 'mirror_reconfigure')
-PANEL_NAME = 'wia_mirror_panel'
-MATERIAL = {'metallic_constant': 1., 'reflection_roughness_constant': 0.,
-            'diffuse_color_constant': [.95, .95, .95]}
 MATERIAL_TOLERANCE = 1e-6
 ERRORS = native.ERRORS
 
@@ -135,10 +134,7 @@ def initialize_scene(session, parameters):
 
 
 def _camera(session):
-    if hasattr(session, 'robot_camera_registry'):
-        name = session.robot_camera_registry['agentview_rgb']
-    else:
-        name = session.camera_name
+    name = getattr(session, 'robot_camera_registry', {}).get('agentview_rgb') or session.camera_name
     sensor = session.robot.sensors[name]
     position, quaternion = sensor.get_position_orientation()
     position, quaternion = native._vector(position, 3), native._vector(quaternion, 4)

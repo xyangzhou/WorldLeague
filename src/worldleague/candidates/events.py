@@ -240,6 +240,9 @@ class CandidateEvents:
         if self.parameters["prototype"] != kind:
             raise ValueError("Preview kind must match the candidate prototype")
         receipt = self._receipt()
+        if self.contract.get("tool_order") or self.contract.get("stock_visibility"):
+            from worldleague.candidates.tool_stock import apply_preview
+            return apply_preview(self, kind, receipt, capture_callback)
         if kind == "H2":
             if self.control["h2_phase"] != "pending":
                 receipt["reason"] = "No measured post-delivery event is pending"
@@ -365,6 +368,10 @@ class CandidateEvents:
             receipt.update(status="duplicate_observation", reason="Observation time did not advance")
             return receipt
         self.control["last_delivered_time_s"] = time
+        if self.contract.get("tool_order") or self.contract.get("stock_visibility"):
+            from worldleague.candidates.tool_stock import observe
+            receipt["observed_tags"] = observe(self, frame, visible_names)
+            return receipt
         if prototype == "H2":
             phase = self.control["h2_phase"]
             if phase == "pending":

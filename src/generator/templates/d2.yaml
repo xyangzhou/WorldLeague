@@ -1,0 +1,53 @@
+- id: d2-collect-by-category
+  previous_id: category_collection
+  dimension: D2
+  recipe: category_collection
+  release_support_edges: false
+  sources: [T35, T36]
+  variant: adapted
+  target_count: [2, 3]
+  scale_factor: [0.95, 1.0]
+- id: d2-locate-by-landmarks
+  previous_id: room_relative_anchors
+  dimension: D2
+  recipe: room_relative_anchors
+  sources: [T09, T10, T11]
+  variant: adapted
+  option_counts: [2, 3, 4]
+  alternative_anchors:
+    T09:
+      anchor_a:
+        - {name: stove_urgtyy_0, category: stove, label: stove}
+    T10:
+      anchor_b:
+        - {name: stove_urgtyy_0, category: stove, label: stove}
+        - {name: wall_mounted_tv_eqnopt_0, category: wall_mounted_tv, label: wall-mounted television}
+    T11:
+      anchor_a:
+        - {name: scoreboard_oiiyae_0, category: scoreboard, label: scoreboard}
+        - {name: multi_station_furniture_sink_wavlkt_0, category: multi_station_furniture_sink, label: multi-station sink}
+- id: d2-uncover-hidden-objects
+  previous_id: uncover_object
+  dimension: D2
+  recipe: uncover_object
+  release_support_edges: false
+  sources: [T49, T50]
+  variant: adapted
+  maximum_translation_m: 0.06
+- id: d2-interpret-mirror-cues
+  previous_id: calibrated_mirror_response
+  dimension: D2
+  recipe: calibrated_mirror_response
+  sources: [R-S1, R-S2, R-S3, R-C1, R-C2, R-C3, R-A1, R-A2]
+  variant: adapted
+  maximum_cue_inset_fraction: 0.3
+  minimum_distance_gap_factor: 0.75
+- id: d2-inspect-then-deliver
+  previous_id: inspect_then_deliver
+  dimension: D2
+  recipe: inspect_then_deliver
+  release_support_edges: false
+  sources: [iw_h1_02, iw_m3_01]
+  variant: adapted
+  package_defective: [true, false]
+  drawer_slot_jitter_m: 0.012

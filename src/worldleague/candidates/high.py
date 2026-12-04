@@ -277,6 +277,9 @@ def _h2(contract: dict, frames: list[dict], checks: dict, cost: dict) -> None:
 
 
 def _h3(contract: dict, frames: list[dict], checks: dict, cost: dict) -> None:
+    if contract.get("stock_visibility"):
+        from worldleague.candidates.tool_stock import score_stock_count
+        return score_stock_count(contract, frames, checks, cost)
     if contract.get('requires_revision_event'):
         checks['revision_event_occurred'] = any(e.get('type') == 'external_removal' and e.get('authored') is True for f in frames for e in f.get('events', []))
     names, region = contract["stock"], contract.get("stock_region", "stock")
@@ -339,6 +342,9 @@ def _h4(contract: dict, frames: list[dict], checks: dict, cost: dict) -> None:
     value = evidence.get("hands_withdrawn")
     checks["hands_withdrawn"] = value if isinstance(value, bool) else None
     cost["relocation_count"] = None if None in moved.values() else sum(value is True for value in moved.values())
+    if "required_clearance_relocations" in contract:
+        from worldleague.candidates.tool_stock import score_relocation_requirement
+        score_relocation_requirement(contract, frames, checks, cost)
 
 
 def _terminal_release(frames: list[dict], name: str, region: str) -> float | None:
@@ -356,6 +362,9 @@ def _h5(contract: dict, frames: list[dict], checks: dict, cost: dict) -> None:
     occupied = _any([_overlap(frames[0], name, primary) for name in residents])
     available = contract["primary_available"]
     checks["primary_state_consistent"] = None if occupied is None else available == (not occupied)
+    if contract.get("measure_primary_availability"):
+        available = None if occupied is None else not occupied
+        cost["primary_available"] = available
     chosen = primary if available else fallback
     checks["preferred_destination"] = _stable(frames, payload, chosen)
     checks["destination_observed_before_release"] = _observed_before(

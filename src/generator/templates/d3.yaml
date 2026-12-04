@@ -1,0 +1,98 @@
+- id: d3-insert-edge-on
+  previous_id: GF2-2
+  dimension: D3
+  recipe: aperture
+  sources: [GF2-2]
+  # Reset uses the sampled board and stand poses.
+  release_support_edges: false
+  item_role: item_0
+  deck_role: deck
+  pickup_support_role: pickup_floor
+  pickup_fixture_roles: [pickup_floor, pickup_guide_a, pickup_guide_b]
+  pickup_guide_roles: [pickup_guide_a, pickup_guide_b]
+  slot_translation_xy_m: [[-0.033, -0.055], [0.015, 0.055]]
+  pickup_translation_xy_m: [[-0.015, -0.07], [0.015, 0.07]]
+  opening_width_change_m: [-0.009, 0.009]
+  opening_height_change_m: [-0.009, 0.009]
+  start_quaternion_xyzw: [0.5, 0.5, 0.5, 0.5]
+  aligned_quaternions_xyzw:
+    - [0.7071067811865476, 0.0, 0.0, 0.7071067811865476]
+    - [0.0, 0.7071067811865476, 0.7071067811865476, 0.0]
+  initial_drop_clearance_m: 0.015
+  support_edge_margin_m: 0.005
+  pickup_edge_margin_m: 0.001
+  predicates: [support_footprint, outside_start, orientation_blocks_passage, aligned_slot_clearance]
+
+- id: d3-verify-container-contents
+  previous_id: T52
+  dimension: D3
+  recipe: contained_reset
+  sources: [T52]
+  # Reset follows the sampled rigid translation of the two objects.
+  release_support_edges: false
+  container_role: obj_container
+  content_role: obj_small
+  translation_xy_m: [[-0.04, -0.04], [0.04, 0.04]]
+  support_edge_margin_m: 0.01
+  fixture_requirements: [initial_inside_native]
+  predicates: [support_footprint]
+
+- id: d3-tilt-into-cubby
+  previous_id: GF2-1
+  dimension: D3
+  recipe: aperture
+  sources: [GF2-1]
+  # Reset uses the sampled carton pickup pose.
+  release_support_edges: false
+  item_role: item_0
+  deck_role: deck
+  pickup_support_role: deck
+  pickup_fixture_roles: []
+  slot_translation_xy_m: [[-0.024, -0.055], [0.014, 0.055]]
+  pickup_translation_xy_m: [[-0.01, -0.09], [0.015, 0.09]]
+  opening_width_change_m: [-0.009, 0.009]
+  opening_height_change_m: [-0.007, 0.007]
+  start_quaternion_xyzw: [0.0, 0.0, 0.0, 1.0]
+  upright_start_yaw_deg: [-12, 12]
+  aligned_quaternions_xyzw:
+    - [0.0, 0.7071067811865476, 0.0, 0.7071067811865476]
+    - [0.0, -0.7071067811865476, 0.0, 0.7071067811865476]
+  initial_drop_clearance_m: 0.015
+  support_edge_margin_m: 0.005
+  pickup_edge_margin_m: 0.005
+  predicates: [support_footprint, outside_start, orientation_blocks_passage, aligned_slot_clearance]
+
+- id: d3-match-smallest-fitting-container
+  previous_id: T22
+  dimension: D3
+  recipe: partial_fit
+  sources: [T22, T24, T25, T23]
+  release_support_edges: false
+  translation_xy_m: [[-0.025, -0.035], [0.025, 0.035]]
+  support_edge_margin_m: 0.002
+  container_spacing_m: 0.005
+  predicates: [container_support_footprint]
+
+- id: d3-sort-by-dimension
+  previous_id: GF3-1
+  dimension: D3
+  recipe: intrinsic_sort
+  sources: [GF3-1, GF3-2]
+  release_support_edges: false
+  deck_role: deck
+  scale_multiplier: [0.97, 1.03]
+  pickup_translation_xy_m: [[-0.006, -0.025], [0.009, 0.025]]
+  support_edge_margin_m: 0.004
+  compartment_margin_m: 0.001
+  placement_quaternion_xyzw: [0.0, 0.0, 0.0, 1.0]
+  predicates: [pickup_support_footprint, intrinsic_rank_gap, compartment_clearance]
+
+- id: d3-arrange-objects-on-tray
+  previous_id: T26
+  dimension: D3
+  recipe: tray_relation
+  sources: [T26, T28, T30, T32, T33]
+  tray_length_multiplier: [0.95, 0.995]
+  tray_translation_xy_m: [[-0.018, -0.035], [0.018, 0.035]]
+  separation_cm: [4, 8]
+  predicates: [tray_support_footprint]

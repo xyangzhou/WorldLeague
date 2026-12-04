@@ -4,13 +4,13 @@ import os
 from pathlib import Path
 import sysconfig
 
+from common.io import benchmark_root
+
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG_ROOT = ROOT / "configs"
 if not (CONFIG_ROOT / "esi_base.json").is_file():
     CONFIG_ROOT = Path(sysconfig.get_path("data")) / "share/worldleague/configs"
-DATASET_ROOT = Path(
-    os.environ.get("WORLDLEAGUE_BENCHMARK", ROOT / "benchmark")
-).resolve()
+DATASET_ROOT = benchmark_root()
 ESI_ROOT = Path(os.environ.get("WORLDLEAGUE_ESI_ROOT", Path(__file__).parent / "third_party/esi")).resolve()
 
 

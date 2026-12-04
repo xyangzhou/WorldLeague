@@ -32,6 +32,10 @@ def configure_scene(config, parameters):
             'not_load_object_categories')
     previous = {key: {'present': key in scene, 'value': deepcopy(scene.get(key))}
                 for key in keys}
+    if parameters['mode'] == 'omit_background_categories':
+        omitted = scene.get('not_load_object_categories') or []
+        scene['not_load_object_categories'] = list(dict.fromkeys([*omitted, *parameters['categories']]))
+        return {'mode': parameters['mode'], 'categories': scene['not_load_object_categories']}
     if parameters['mode'] == 'complete_ground':
         if scene.get('type') not in ('InteractiveTraversableScene', 'WiaCompleteGroundScene'):
             raise ValueError('Complete ground loading requires the native InteractiveTraversableScene or its owned subclass.')

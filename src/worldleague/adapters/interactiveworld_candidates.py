@@ -17,6 +17,9 @@ def arr(value):
 
 
 def configure_scene(config, p):
+    if p['prototype'] == 'D2_DRAWER_MATCH':
+        from worldleague.candidates.drawer_match import configure_scene as configure_drawer
+        return configure_drawer(config, p)
     from worldleague.adapters import active_layout
     scene_path=resolve_resource_path('behavior://behavior-1k-assets/scenes/' + p['scene_model']
                                      + '/json/' + p['scene_model'] + '_best.json')
@@ -75,6 +78,9 @@ def _all(session):
 
 
 def initialize_scene(session, p):
+    if p['prototype'] == 'D2_DRAWER_MATCH':
+        from worldleague.candidates.drawer_match import initialize_scene as initialize_drawer
+        return initialize_drawer(session, p)
     import omnigibson as og
     import torch
     scene=session.env.scene

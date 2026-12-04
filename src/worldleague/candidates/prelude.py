@@ -164,7 +164,7 @@ class CandidatePrelude:
                 for tag in evidence["observed_tags"]:
                     if tag not in self.state["observed"]:
                         self.state["observed"].append(tag)
-                if self.parameters["prototype"] == "M1":
+                if self.parameters["prototype"] == "M1" or self.parameters["contract"].get("stock_visibility"):
                     receipts.append(self.events.on_observation_delivered(frame, set(evidence["visible_names"])))
                 frame["observed"] = deepcopy(self.state["observed"])
         finally:

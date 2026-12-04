@@ -193,5 +193,13 @@ class InclinedComparisonEvaluator:
         return value
 
 
+def initialize_scene(session, parameters):
+    from .inventory_ramp import initialize_scene as label_destinations
+    return label_destinations(session, parameters)
+
+
 def create_evaluator(session, controller, config, output):
+    if getattr(getattr(session, "loaded_task", None), "generated", False):
+        from .inventory_ramp import InventoryRampEvaluator
+        return InventoryRampEvaluator(session, controller, config, output)
     return InclinedComparisonEvaluator(session, controller, config, output)

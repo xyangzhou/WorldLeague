@@ -1,0 +1,28 @@
+- id: d1-ordered-room-pickup
+  previous_id: ordered_room_pickup
+  dimension: D1
+  recipe: ordered_room_pickup
+  release_support_edges: false
+  sources: [T07, T08]
+  variant: adapted
+  scale_factor: [0.95, 1.0]
+  fixture_resting_tolerance_m: 0.02
+  default_pickups:
+    - [apple, null]
+    - [lemon, null]
+    - [bar_soap, null]
+    - [avocado, null]
+  support_categories:
+    - coffee_table
+    - breakfast_table
+    - dining_table
+    - side_table
+    - console_table
+    - end_table
+    - pedestal_table
+    - kitchen_table
+    - commercial_kitchen_table
+    - desk
+    - office_desk
+    - countertop
+    - nightstand
