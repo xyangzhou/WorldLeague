@@ -47,7 +47,9 @@ https://github.com/user-attachments/assets/e22fa981-7c53-4d74-8ece-945eb483fb38
 
 - **[Dec 02, 2026]**: Added [Docker support](#docker) for WorldLeague evaluation.
 
-- **Nov 24, 2026** · The benchmark dataset is available on [Hugging Face](https://huggingface.co/datasets/xyangzhou/WorldLeague). Our Code and WorldHarness is available on [WorldLeague](https://xyangzhou.github.io/WorldLeague) and is available on [WorldHarness](https://xyangzhou.github.io/WorldHarness)
+- **[Nov 24, 2026]**: Our Project Page is available on [WorldLeague](https://xyangzhou.github.io/WorldLeague).
+
+- **[Nov 24, 2026]**: The benchmark dataset is available on [Hugging Face](https://huggingface.co/datasets/xyangzhou/WorldLeague). Our Code and WorldHarness is available on [WorldLeague](https://xyangzhou.github.io/WorldLeague) and is available on [WorldHarness](https://xyangzhou.github.io/WorldHarness)
 
 ---
 

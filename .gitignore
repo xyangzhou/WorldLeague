@@ -7,5 +7,6 @@ outputs/
 /benchmark/
 /runs/
 /logs/
-/research_log.md
 *.log
+research_log.md
+/.ruff_cache/
